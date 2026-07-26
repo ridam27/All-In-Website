@@ -8,6 +8,7 @@ import {
     FiGrid,
     FiLogOut,
     FiSettings,
+    FiX,
 } from "react-icons/fi";
 
 import { logout } from "@/services/authService";
@@ -35,7 +36,10 @@ const FOOTER_ITEMS = [
     },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({
+    isOpen,
+    onClose,
+}) {
     const pathname = usePathname();
     const router = useRouter();
 
@@ -44,42 +48,70 @@ export default function AdminSidebar() {
             "Are you sure you want to logout?"
         );
 
-        if (!confirmed) {
-            return;
-        }
+        if (!confirmed) return;
 
         try {
             await logout();
 
+            onClose?.();
+
             router.replace("/admin/login");
             router.refresh();
         } catch (error) {
-            console.error("Logout failed:", error);
-            alert("Unable to logout. Please try again.");
+            console.error(error);
+            alert("Unable to logout.");
+        }
+    }
+
+    function handleNavigate() {
+        if (window.innerWidth < 992) {
+            onClose?.();
         }
     }
 
     return (
-        <aside className="admin-sidebar">
+        <aside
+            className={`admin-sidebar ${isOpen ? "is-open" : ""
+                }`}
+        >
             <div className="admin-sidebar__top">
-                <Link
-                    href="/admin/dashboard"
-                    className="admin-sidebar__brand"
-                >
-                    <Image
-                        src="/brand/logo-dark.svg"
-                        alt="All In"
-                        width={145}
-                        height={42}
-                        priority
-                    />
 
-                    <span>Admin Panel</span>
-                </Link>
+                <div className="admin-sidebar__brand-wrapper">
+
+                    <Link
+                        href="/admin/dashboard"
+                        className="admin-sidebar__brand"
+                        onClick={handleNavigate}
+                    >
+                        <Image
+                            src="/brand/logo-dark.svg"
+                            alt="All In"
+                            width={145}
+                            height={42}
+                            priority
+                        />
+
+                        <span>Admin Panel</span>
+                    </Link>
+
+                    <button
+                        className="admin-sidebar__close"
+                        onClick={onClose}
+                        aria-label="Close menu"
+                    >
+                        <FiX />
+                    </button>
+
+                </div>
 
                 <nav className="admin-sidebar__nav">
+
                     {NAV_ITEMS.map(
-                        ({ href, label, icon: Icon }) => {
+                        ({
+                            href,
+                            label,
+                            icon: Icon,
+                        }) => {
                             const active =
                                 pathname === href ||
                                 pathname.startsWith(
@@ -90,9 +122,10 @@ export default function AdminSidebar() {
                                 <Link
                                     key={href}
                                     href={href}
+                                    onClick={handleNavigate}
                                     className={`admin-sidebar__link ${active
-                                        ? "is-active"
-                                        : ""
+                                            ? "is-active"
+                                            : ""
                                         }`}
                                 >
                                     <Icon />
@@ -101,13 +134,20 @@ export default function AdminSidebar() {
                             );
                         }
                     )}
+
                 </nav>
             </div>
 
             <div className="admin-sidebar__bottom">
+
                 <nav className="admin-sidebar__nav">
+
                     {FOOTER_ITEMS.map(
-                        ({ href, label, icon: Icon }) => {
+                        ({
+                            href,
+                            label,
+                            icon: Icon,
+                        }) => {
                             const active =
                                 pathname === href ||
                                 pathname.startsWith(
@@ -118,9 +158,10 @@ export default function AdminSidebar() {
                                 <Link
                                     key={href}
                                     href={href}
+                                    onClick={handleNavigate}
                                     className={`admin-sidebar__link ${active
-                                        ? "is-active"
-                                        : ""
+                                            ? "is-active"
+                                            : ""
                                         }`}
                                 >
                                     <Icon />
@@ -133,12 +174,14 @@ export default function AdminSidebar() {
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="admin-sidebar__link admin-sidebar__logout"
+                        className="admin-sidebar__logout"
                     >
                         <FiLogOut />
                         <span>Logout</span>
                     </button>
+
                 </nav>
+
             </div>
         </aside>
     );

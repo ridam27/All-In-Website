@@ -1,78 +1,129 @@
 "use client";
 
-import { useMemo } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { FiMenu } from "react-icons/fi";
+
+import { getCurrentUser } from "@/services/authService";
 
 import "./AdminTopbar.css";
 
-const PAGE_META = {
-    dashboard: {
+const PAGE_DETAILS = {
+    "/admin/dashboard": {
         title: "Dashboard",
-        subtitle: "Overview of your All In Cards demo",
+        subtitle: "Overview of your admin panel",
     },
-    profiles: {
+
+    "/admin/profiles": {
         title: "Profiles",
-        subtitle: "Create and manage digital profiles",
+        subtitle: "Manage NFC profiles",
     },
-    settings: {
+
+    "/admin/profiles/new": {
+        title: "Create Profile",
+        subtitle: "Create a new public profile",
+    },
+
+    "/admin/settings": {
         title: "Settings",
-        subtitle: "Manage administrator preferences",
+        subtitle: "Application preferences",
     },
 };
 
-export default function AdminTopbar({ admin }) {
+export default function AdminTopbar({
+    onMenuClick,
+}) {
     const pathname = usePathname();
-    const router = useRouter();
+
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        async function loadUser() {
+            try {
+                const currentUser = await getCurrentUser();
+                setUser(currentUser);
+            } catch {
+                setUser(null);
+            }
+        }
+
+        loadUser();
+    }, []);
 
     const page = useMemo(() => {
-        if (pathname.startsWith("/admin/profiles")) {
-            return PAGE_META.profiles;
+        if (
+            pathname.startsWith("/admin/profiles/") &&
+            pathname !== "/admin/profiles/new"
+        ) {
+            return {
+                title: "Edit Profile",
+                subtitle: "Update profile information",
+            };
         }
 
-        if (pathname.startsWith("/admin/settings")) {
-            return PAGE_META.settings;
-        }
-
-        return PAGE_META.dashboard;
+        return (
+            PAGE_DETAILS[pathname] || {
+                title: "Admin Panel",
+                subtitle: "Manage your application",
+            }
+        );
     }, [pathname]);
 
-    const initials = useMemo(() => {
-        const source =
-            admin?.name ||
-            admin?.email ||
-            "A";
+    const email =
+        user?.email ||
+        "Administrator";
 
-        return source.charAt(0).toUpperCase();
-    }, [admin]);
+    const fullName =
+        user?.user_metadata?.full_name ||
+        user?.user_metadata?.name ||
+        email.split("@")[0];
+
+    const avatar =
+        fullName
+            ?.trim()
+            ?.charAt(0)
+            ?.toUpperCase() || "A";
 
     return (
         <header className="admin-topbar">
+
             <div className="admin-topbar__left">
-                <h1>{page.title}</h1>
-                <p>{page.subtitle}</p>
+
+                <button
+                    type="button"
+                    className="admin-topbar__menu"
+                    onClick={onMenuClick}
+                    aria-label="Open menu"
+                >
+                    <FiMenu />
+                </button>
+
+                <div>
+                    <h1>{page.title}</h1>
+                    <p>{page.subtitle}</p>
+                </div>
+
             </div>
 
             <div className="admin-topbar__right">
-                <button
-                    type="button"
+
+                <Link
+                    href="/admin/settings"
                     className="admin-user"
-                    onClick={() => router.push("/admin/settings")}
                 >
                     <div className="admin-user__avatar">
-                        {initials}
+                        {avatar}
                     </div>
 
                     <div className="admin-user__info">
-                        <strong>
-                            {admin?.name || admin?.email?.split("@")[0] || "Administrator"}
-                        </strong>
-
-                        <span>
-                            {admin?.email || ""}
-                        </span>
+                        <strong>{fullName}</strong>
+                        <span>{email}</span>
                     </div>
-                </button>
+                </Link>
+
             </div>
+
         </header>
     );
 }
