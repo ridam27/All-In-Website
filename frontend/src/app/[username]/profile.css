@@ -132,6 +132,7 @@
     }
 
     .profile-footer__logo {
+        width: auto;
         height: 60px;
     }
 }
@@ -149,6 +150,7 @@
     }
 
     .profile-footer__logo {
+        width: auto;
         height: 48px;
     }
 

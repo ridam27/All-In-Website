@@ -613,6 +613,7 @@
     }
 
     .home-hero__logo {
+        width: auto;
         height: 36px;
     }
 

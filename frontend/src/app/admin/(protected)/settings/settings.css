@@ -1,0 +1,45 @@
+.admin-settings__header {
+    margin-bottom: 28px
+}
+
+.admin-settings__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px
+}
+
+.admin-settings__card {
+    padding: 24px
+}
+
+.admin-settings__card h3 {
+    margin: 0 0 18px;
+    color: var(--accent)
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--admin-border)
+}
+
+.row:last-child {
+    border-bottom: 0
+}
+
+.row span {
+    color: var(--admin-muted)
+}
+
+.row strong {
+    color: var(--admin-heading)
+}
+
+.admin-settings__card ul {
+    padding-left: 18px
+}
+
+.admin-settings__wide {
+    grid-column: 1/-1
+}

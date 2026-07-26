@@ -31,7 +31,7 @@ export default function HomeHero() {
                         <Image
                             src="/brand/logo-light.svg"
                             alt="All In Cards"
-                            width={122}
+                            width={111}
                             height={42}
                             priority
                             className="home-hero__logo home-hero__logo--light"
@@ -40,7 +40,7 @@ export default function HomeHero() {
                         <Image
                             src="/brand/logo-dark.svg"
                             alt="All In Cards"
-                            width={122}
+                            width={111}
                             height={42}
                             priority
                             className="home-hero__logo home-hero__logo--dark"
@@ -102,7 +102,7 @@ export default function HomeHero() {
                                 <Image
                                     src="/brand/logo-dark.svg"
                                     alt="All In Cards"
-                                    width={100}
+                                    width={89}
                                     height={34}
                                     className="home-hero__card-logo"
                                 />
